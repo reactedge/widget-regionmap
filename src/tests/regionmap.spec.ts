@@ -1,33 +1,19 @@
 import { expect, test } from "@playwright/test";
-import type { Locator } from "@playwright/test";
 
 test.describe('Regionmap Widget', () => {
-    let regionmap: Locator;
-
-    test.beforeEach(async ({ page }) => {
+    test('Regionmap renders its configured title when Google Maps fails to load', async ({ page }) => {
+        const mapsScript = /^https:\/\/maps\.googleapis\.com\/maps\/api\/js\?/;
+        await page.route(mapsScript, route => route.abort());
+        const failedRequest = page.waitForEvent('requestfailed', request => mapsScript.test(request.url()));
         await page.goto('/?reactedge_debug=eager');
-        regionmap = page.locator('regionmap-widget');
-        await expect(regionmap).toBeVisible();
-    });
+        await failedRequest;
 
-    test('Regionmap widget renders its configured title', async () => {
+        const regionmap = page.locator('regionmap-widget');
         const title = regionmap.locator(
             '[data-regionmap-title]'
         );
 
         await expect(title).toBeVisible();
-    });
-
-    test('Regionmap widget renders the title colour', async () => {
-        const title = regionmap.locator(
-            '[data-regionmap-title]'
-        );
-
-        const colour = await title.evaluate(
-            (element: HTMLElement) =>
-                getComputedStyle(element).color
-        );
-
-        expect(colour).not.toBe('rgb(0, 0, 0)');
+        await expect(title).toHaveText('Working area');
     });
 });

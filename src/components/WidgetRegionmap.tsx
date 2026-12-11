@@ -4,13 +4,12 @@ import type {LatLng, MapPolygon} from "../domain/regionmap.types.ts";
 import {useSystemState} from "../state/System/useSystemState.ts";
 
 interface RegionMapProps {
-    title?: string;
     region: MapPolygon;
     center: LatLng;
     zoom: number;
 }
 
-export function WidgetRegionMap({ title, region, center, zoom }: RegionMapProps) {
+export function WidgetRegionMap({ region, center, zoom }: RegionMapProps) {
     const { googleMapsApiKey } = useSystemState()
 
     const containerStyle = useMemo(
@@ -36,26 +35,20 @@ export function WidgetRegionMap({ title, region, center, zoom }: RegionMapProps)
 
     return (
         <LoadScript googleMapsApiKey={googleMapsApiKey}>
-            {title && <h3 data-regionmap-title>{title}</h3>}
-            <div data-widget="regionmap">
-                <GoogleMap
-                    mapContainerStyle={containerStyle}
-                    center={center}
-                    zoom={zoom}
-                    options={{
-                        mapTypeControl: false,
-                        streetViewControl: false,
-                        fullscreenControl: false
-                    }}
-                >
-                    {region && region.length > 0 && (
-                        <Polygon
-                            path={region}
-                            options={polygonOptions}
-                        />
-                    )}
-                </GoogleMap>
-            </div>
+            <GoogleMap
+                mapContainerStyle={containerStyle}
+                center={center}
+                zoom={zoom}
+                options={{
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: false
+                }}
+            >
+                {region && region.length > 0 && (
+                    <Polygon path={region} options={polygonOptions} />
+                )}
+            </GoogleMap>
         </LoadScript>
     );
 }
