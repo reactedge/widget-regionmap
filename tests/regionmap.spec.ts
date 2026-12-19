@@ -1,8 +1,7 @@
-import {expect, test} from "@playwright/test";
+import {expect, test, type Locator, type Page} from "@playwright/test";
 import contract from "../public/default.json" with {type: "json"};
 
-test.beforeEach(async ({page}, info) => {
-    if (info.project.name !== "local") return;
+async function mockMaps(page: Page) {
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: {integrations: {googleMaps: {apiKey: "test-key"}}},
     }));
@@ -24,13 +23,21 @@ test.beforeEach(async ({page}, info) => {
             window.initMap();
         `,
     }));
+}
+
+let widget: Locator;
+
+test.beforeEach(async ({page}, info) => {
+    if (info.project.name === "local") await mockMaps(page);
+    await page.goto("/?reactedge_debug=eager");
+    widget = page.locator("regionmap-widget").first();
+    await expect(widget).toBeVisible();
 });
 
-test("labels the working area and renders its map", async ({page}, info) => {
-    await page.goto("/?reactedge_debug=eager");
-    const area = page.locator("regionmap-widget").first().getByRole("region");
+test("labels the working area and renders its map", async () => {
+    const area = widget.getByRole("region");
     await expect(area).toHaveAccessibleName(/\S/);
-    if (info.project.name === "local") {
+    if (test.info().project.name === "local") {
         await expect(area.getByRole("heading")).toHaveText(contract.data.title);
         const map = area.locator("[data-center]");
         await expect(map).toBeVisible();
@@ -46,8 +53,8 @@ test("provides an accessible fallback when the optional heading is omitted", asy
     test.skip(info.project.name !== "local", "Uses the local contract fixture");
     const {center, zoom, region} = contract.data;
     await page.route("**/default.json", route => route.fulfill({json: {...contract, data: {center, zoom, region}}}));
-    await page.goto("/?reactedge_debug=eager");
-    const area = page.getByRole("region", {name: "Working area map"});
+    await page.reload();
+    const area = widget.getByRole("region", {name: "Working area map"});
     await expect(area.locator("[data-region]")).toBeVisible();
     await expect(area.getByRole("heading")).toHaveCount(0);
 });
