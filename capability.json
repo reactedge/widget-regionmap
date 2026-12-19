@@ -1,7 +1,7 @@
 {
   "id": "regionmap",
   "widget": "regionmap",
-  "description": "Displays a labelled service area on a Google map.",
+  "description": "Shows the area a service covers on a labelled map.",
   "useCases": [
     "The region map displays the configured working area with an accessible label",
     "The region map uses a fallback accessible name when the heading is omitted"
