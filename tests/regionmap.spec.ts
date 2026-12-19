@@ -34,7 +34,7 @@ test.beforeEach(async ({page}, info) => {
     await expect(widget).toBeVisible();
 });
 
-test("labels the working area and renders its map", async () => {
+test("The region map displays the configured working area with an accessible label", async () => {
     const area = widget.getByRole("region");
     await expect(area).toHaveAccessibleName(/\S/);
     if (test.info().project.name === "local") {
@@ -49,7 +49,7 @@ test("labels the working area and renders its map", async () => {
     }
 });
 
-test("provides an accessible fallback when the optional heading is omitted", async ({page}, info) => {
+test("The region map uses a fallback accessible name when the heading is omitted", async ({page}, info) => {
     test.skip(info.project.name !== "local", "Uses the local contract fixture");
     const {center, zoom, region} = contract.data;
     await page.route("**/default.json", route => route.fulfill({json: {...contract, data: {center, zoom, region}}}));
