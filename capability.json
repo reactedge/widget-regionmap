@@ -1,10 +1,14 @@
 {
   "id": "regionmap",
   "widget": "regionmap",
-  "description": "Shows the area a service covers on a labelled map.",
+  "description": "Display a geographical service area on Google Maps with configurable boundaries, map centre and zoom level.",
   "useCases": [
-    "The region map displays the configured working area with an accessible label",
-    "The region map uses a fallback accessible name when the heading is omitted"
+    "Display the map title when provided in the contract.",
+    "Allow integrators to define a geographical service area using three or more latitude and longitude coordinates in the contract.",
+    "Display a highlighted area on Google Maps matching the geographical boundaries defined in the contract.",
+    "Centre the map on the geographical coordinates defined in the contract.",
+    "Apply the initial zoom level defined in the contract.",
+    "Provide an accessible map label using the configured title or a default label when the title is omitted."
   ],
   "signals": {
     "consumes": [],
